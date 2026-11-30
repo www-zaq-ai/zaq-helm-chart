@@ -15,6 +15,30 @@ questions:
     description: Optional Secret name in the release namespace. Configure registry credentials in the cluster before installing.
     if: "!!commercialGateway.image"
     group: Commercial Gateway
+  - variable: commercialGateway.resources.requests.cpu
+    default: 100m
+    type: string
+    label: Gateway and setup CPU request
+    if: "!!commercialGateway.image"
+    group: Commercial Gateway
+  - variable: commercialGateway.resources.requests.memory
+    default: 64Mi
+    type: string
+    label: Gateway and setup memory request
+    if: "!!commercialGateway.image"
+    group: Commercial Gateway
+  - variable: commercialGateway.resources.limits.cpu
+    default: 500m
+    type: string
+    label: Gateway and setup CPU limit
+    if: "!!commercialGateway.image"
+    group: Commercial Gateway
+  - variable: commercialGateway.resources.limits.memory
+    default: 256Mi
+    type: string
+    label: Gateway and setup memory limit
+    if: "!!commercialGateway.image"
+    group: Commercial Gateway
   - variable: database.host
     default: postgresql
     type: string

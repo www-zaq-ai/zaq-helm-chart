@@ -20,7 +20,14 @@ commercialGateway:
   # Optional existing registry Secret name in the release namespace.
   imagePullSecret: ""
   pullPolicy: IfNotPresent
-  resources: {}
+  # Shared by the gateway sidecar and gateway-init.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
 secrets:
   # Existing Secret in the release namespace; no credentials in Helm values.
   existingSecret: zaq-runtime

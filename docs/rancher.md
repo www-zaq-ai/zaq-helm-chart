@@ -82,6 +82,11 @@ empty to install ZAQ without the gateway. For a private image, select the
 with your registry credentials in the release namespace before installing; the
 form passes only its name.
 
+The four CPU and memory resource fields in **Commercial Gateway** apply to
+both the sidecar and its setup container. Both default to requests of `100m`
+CPU and `64Mi` memory and limits of `500m` CPU and `256Mi` memory. Adjust the
+values to fit your namespace quota and workload.
+
 To connect ZAQ to the gateway, use the installation YAML values editor to select
 a matching ZAQ image. The default ZAQ image can run alongside the gateway without
 connecting. See the [gateway deployment example](deployment.md#optional-commercial-gateway).

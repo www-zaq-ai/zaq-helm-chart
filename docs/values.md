@@ -38,8 +38,17 @@ saved values before upgrading, because the strict image schema rejects it.
   `imagePullSecrets` when the gateway is enabled, without adding a duplicate.
 - `commercialGateway.pullPolicy`: `IfNotPresent`; also `Always` or `Never`.
   Applies to setup and the gateway sidecar.
-- `commercialGateway.resources`: `{}`; Kubernetes requests/limits for the
-  sidecar.
+- `commercialGateway.resources`: shared Kubernetes resource settings for
+  `commercial-gateway` and `gateway-init`. Each container defaults to
+  requests of `100m` CPU and `64Mi` memory and limits of `500m` CPU and `256Mi`
+  memory. Override individual quantities in Rancher, in a values file, or
+  with Helm parameters such as
+  `--set-string commercialGateway.resources.limits.cpu=750m`.
+  Keep both limits set in namespaces whose quotas require them.
+
+When upgrading from a chart without these defaults, pass your installation
+values again so Helm uses the new chart defaults. If you use `--reuse-values`,
+supply the gateway resource settings explicitly.
 
 Gateway-enabled installations require effective ZAQ UID `1000`,
 and `podSecurityContext.fsGroup: 1000`. ZAQ connects to the gateway only with a
