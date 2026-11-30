@@ -14,6 +14,13 @@ image:
   # Required with a digest or a non-semantic tag; operator-attested image version.
   appVersion: ""
 imagePullSecrets: []
+commercialGateway:
+  # Full image reference. Empty disables the gateway and its volume setup.
+  image: ""
+  # Optional existing registry Secret name in the release namespace.
+  imagePullSecret: ""
+  pullPolicy: IfNotPresent
+  resources: {}
 secrets:
   # Existing Secret in the release namespace; no credentials in Helm values.
   existingSecret: zaq-runtime

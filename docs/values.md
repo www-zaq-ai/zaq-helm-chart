@@ -28,6 +28,23 @@ image supports it. Custom images must implement their declared version.
 The former `image.databaseTlsSupported` setting was removed: delete it from
 saved values before upgrading, because the strict image schema rejects it.
 
+## Commercial gateway
+
+- `commercialGateway.image`: `""`; a full gateway image reference including
+  the registry/repository and a tag or digest. Empty disables the integration.
+  When set, both setup and the sidecar use this reference.
+- `commercialGateway.imagePullSecret`: `""`; optional existing registry Secret
+  name in the release namespace. Appended to the Deployment Pod's
+  `imagePullSecrets` when the gateway is enabled, without adding a duplicate.
+- `commercialGateway.pullPolicy`: `IfNotPresent`; also `Always` or `Never`.
+  Applies to setup and the gateway sidecar.
+- `commercialGateway.resources`: `{}`; Kubernetes requests/limits for the
+  sidecar.
+
+Gateway-enabled installations require effective ZAQ UID `1000`,
+and `podSecurityContext.fsGroup: 1000`. ZAQ connects to the gateway only with a
+[matching managed TLS build](deployment.md#optional-commercial-gateway).
+
 ## Rancher metadata
 
 `global` is an optional object for Rancher/Helm-injected metadata such as

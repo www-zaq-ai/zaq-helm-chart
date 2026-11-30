@@ -247,6 +247,44 @@ is needed because ZAQ runs migrations before serving. Startup failures prevent
 readiness; Helm waiting reports failure rather than a successful installation.
 Do not assume `--atomic` can undo a database schema change.
 
+## Optional commercial gateway
+
+Set `commercialGateway.image` to a full container image reference to add the
+gateway to each ZAQ Pod. Leaving it empty disables the sidecar and its related
+setup. The gateway image must include `/usr/local/bin/gateway-init` and implement
+the managed TLS contract. Helm accepts the gateway alongside any supported ZAQ
+image. The default ZAQ v0.19.2 image runs alongside the gateway without
+connecting. To use the gateway from ZAQ, select a ZAQ image that implements the
+matching managed TLS contract.
+
+For example, add the following to your installation values alongside the
+database and storage settings. The image references are placeholders:
+
+```yaml
+commercialGateway:
+  image: registry.example.com/commercial-gateway:matched-build
+  imagePullSecret: gateway-registry
+```
+
+Prefer digest-pinned images. For a private registry, provision pull credentials
+externally in the release namespace before installation, typically in a
+`kubernetes.io/dockerconfigjson` Secret. Set `commercialGateway.imagePullSecret`
+to its name, or leave it empty when no additional pull Secret is needed.
+Kubernetes applies pull Secret references to the whole Pod. Use `imagePullSecrets`
+for any additional references needed by the ZAQ image. Helm receives Secret
+names only and neither creates nor reads registry credentials.
+For CLI installs, both gateway settings can also be passed with `--set-string`.
+
+The gateway and ZAQ share a pod-local directory with owner-only permissions.
+Both use UID `1000` and the chart requires `podSecurityContext.fsGroup: 1000`
+for volume preparation. The gateway publishes its manifest, certificates, and
+Unix socket at runtime; ZAQ mounts the directory read-only. No gateway TCP port,
+Service, or Ingress is needed. Gateway-enabled Pods use DNS for service discovery;
+Kubernetes service-link environment variables are disabled because the gateway
+rejects unknown `GATEWAY_*` variables. See
+[gateway operations](operations.md#commercial-gateway) for checking the
+connection and recovering from an unclean restart.
+
 ## First login
 
 ZAQ's migrations seed an `admin` Back Office account with initial password

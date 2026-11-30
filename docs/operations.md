@@ -51,6 +51,24 @@ and the Helm timeout for large migrations. Liveness is delayed until startup
 succeeds. The endpoint reports HTTP availability, not database/provider health.
 See [probe settings](values.md#health-probes).
 
+## Commercial gateway
+
+When [enabled](deployment.md#optional-commercial-gateway), the `gateway-init`
+container prepares `/run/gateway/shared` with mode `0700`. The `commercial-gateway`
+sidecar publishes `current/manifest`, owner-private credentials, and its Unix
+socket. ZAQ uses the manifest to establish mutual TLS over the socket. Check
+gateway health on ZAQ's Back Office Add-ons page; `helm --wait` and the ZAQ HTTP
+probe do not verify that connection.
+
+An ordinary container restart preserves the pod-local `emptyDir`. After a
+graceful gateway restart, ZAQ reconnects using the newly published credentials.
+After an unclean exit, the gateway can refuse to start because a stale socket
+is still present. Check `kubectl logs` for the `commercial-gateway` container and
+replace the affected Pod or restart the Deployment to give it a fresh volume.
+The chart never removes an existing socket from a running Pod's volume. Pod
+replacement or disabling the sidecar discards gateway state and preserves the
+separate ZAQ data PVC.
+
 ## Optional prerequisite preflight
 
 Set `preflight.enabled: true` to run a **pre-install/pre-upgrade Helm hook Job**.

@@ -1,0 +1,7 @@
+image:
+  repository: registry.example.com/zaq-managed-tls
+  tag: matched-build
+  appVersion: "0.19.2"
+commercialGateway:
+  image: registry.example.com/commercial-gateway:matched-build
+  imagePullSecret: gateway-registry

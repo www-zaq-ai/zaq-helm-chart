@@ -118,6 +118,25 @@ accepts an optional `global` object with arbitrary children without using it to
 configure ZAQ. Other root fields and application settings remain strictly
 validated. No credential values belong in `global` or other Helm values.
 
+## Optional commercial gateway
+
+Set `commercialGateway.image` to the full gateway image reference. Keep it empty
+to omit the sidecar and its setup. The gateway image must include `gateway-init`.
+ZAQ connects only if its image supports the gateway's managed TLS contract. The
+default ZAQ v0.19.2 image can run alongside the gateway without connecting.
+To use the gateway from ZAQ, select a matching build in the `image` values.
+
+For a private image, create a registry pull Secret outside Helm in the release
+namespace, then set `commercialGateway.imagePullSecret` to its name. Both fields
+are in the Rancher install form. The chart adds the name to the Pod's
+`imagePullSecrets`; registry credentials never pass through Helm.
+
+The gateway init container prepares an owner-only (`0700`) pod-local directory.
+The sidecar writes its manifest, credentials and Unix socket there; ZAQ mounts
+it read-only. Both run as UID `1000` and the Pod requires `fsGroup: 1000`.
+Use ZAQ's Add-ons health status to verify the managed TLS connection. If an
+unclean exit leaves a stale socket, replace the Pod to get a fresh shared volume.
+
 ## Additional application environment variables
 
 Rancher's **Application** group includes a non-sensitive key/value editor for

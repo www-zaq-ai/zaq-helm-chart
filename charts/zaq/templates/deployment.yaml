@@ -1,4 +1,12 @@
 {{- include "zaq.validate" . -}}
+{{- $gateway := default dict .Values.commercialGateway -}}
+{{- $pullSecrets := default (list) .Values.imagePullSecrets -}}
+{{- if and $gateway.image $gateway.imagePullSecret -}}
+  {{- $pullSecrets = append $pullSecrets (dict "name" $gateway.imagePullSecret) | uniq -}}
+{{- end -}}
+{{- $gatewayPullPolicy := default "IfNotPresent" $gateway.pullPolicy -}}
+{{- $gatewayMount := "/run/gateway" -}}
+{{- $gatewayRoot := printf "%s/shared" $gatewayMount -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -24,15 +32,34 @@ spec:
     spec:
       serviceAccountName: {{ include "zaq.serviceAccount" . | quote }}
       automountServiceAccountToken: false
+      {{- if $gateway.image }}
+      {{/* The gateway rejects unknown GATEWAY_* variables, including service links. */}}
+      enableServiceLinks: false
+      {{- end }}
       terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
-      {{- with .Values.imagePullSecrets }}
+      {{- with $pullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if .Values.database.provisioning.enabled }}
+      {{- if or .Values.database.provisioning.enabled $gateway.image }}
       initContainers:
+        {{- if $gateway.image }}
+        - name: gateway-init
+          image: {{ $gateway.image | quote }}
+          imagePullPolicy: {{ $gatewayPullPolicy }}
+          command: ["/usr/local/bin/gateway-init"]
+          securityContext:
+            {{- include "zaq.commercialGatewaySecurityContext" . | nindent 12 }}
+          env:
+            - name: GATEWAY_SHARED_ROOT
+              value: {{ $gatewayRoot | quote }}
+          volumeMounts:
+            - name: gateway-shared
+              mountPath: {{ $gatewayMount | quote }}
+        {{- end }}
+        {{- if .Values.database.provisioning.enabled }}
         - name: provision-db
           image: {{ include "zaq.image" . | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
@@ -60,6 +87,7 @@ spec:
           volumeMounts:
             {{- include "zaq.databaseCaMount" . | nindent 12 }}
           {{- end }}
+        {{- end }}
       {{- end }}
       containers:
         - name: zaq
@@ -91,6 +119,10 @@ spec:
               value: {{ .Values.app.encryptionKeyId | quote }}
             - name: WORKFLOWS_ENABLED
               value: {{ .Values.app.workflowsEnabled | quote }}
+            {{- if $gateway.image }}
+            - name: ZAQ_EXTENSION_SHARED_ROOT
+              value: {{ $gatewayRoot | quote }}
+            {{- end }}
             {{- include "zaq.applicationSecretEnv" . | nindent 12 }}
             {{- include "zaq.extraEnv" . | nindent 12 }}
           {{- range $name := list "startup" "readiness" "liveness" }}
@@ -114,9 +146,29 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /zaq/volumes
+            {{- if $gateway.image }}
+            - name: gateway-shared
+              mountPath: {{ $gatewayMount | quote }}
+              readOnly: true
+            {{- end }}
             {{- if and .Values.database.tls.enabled .Values.database.tls.ca.existingSecret }}
             {{- include "zaq.databaseCaMount" . | nindent 12 }}
             {{- end }}
+        {{- if $gateway.image }}
+        - name: commercial-gateway
+          image: {{ $gateway.image | quote }}
+          imagePullPolicy: {{ $gatewayPullPolicy }}
+          securityContext:
+            {{- include "zaq.commercialGatewaySecurityContext" . | nindent 12 }}
+          resources:
+            {{- toYaml (default dict $gateway.resources) | nindent 12 }}
+          env:
+            - name: GATEWAY_SHARED_ROOT
+              value: {{ $gatewayRoot | quote }}
+          volumeMounts:
+            - name: gateway-shared
+              mountPath: {{ $gatewayMount | quote }}
+        {{- end }}
       volumes:
         - name: data
           {{- if .Values.persistence.enabled }}
@@ -127,6 +179,10 @@ spec:
           {{- end }}
         {{- if and .Values.database.tls.enabled .Values.database.tls.ca.existingSecret }}
         {{- include "zaq.databaseCaVolume" . | nindent 8 }}
+        {{- end }}
+        {{- if $gateway.image }}
+        - name: gateway-shared
+          emptyDir: {}
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:

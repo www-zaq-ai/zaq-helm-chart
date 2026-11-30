@@ -78,6 +78,27 @@ code and publishes nothing. See [TLS validation](database-tls.md#validation).
 The ordinary `tests/integration.py` remains the non-TLS compatibility and upgrade
 suite; run the TLS suite separately to validate verified TLS.
 
+The commercial gateway has a separate real-image Kind scenario. Run it manually
+in a private environment; public CI only validates chart rendering with
+placeholder images and must never access the gateway. Make matched images
+available in local Docker, then run:
+
+```sh
+python -u tests/integration_gateway.py \
+  --zaq-image zaq-managed-tls:matched-build --zaq-version 0.19.2 \
+  --gateway-image commercial-gateway:matched-build \
+  --tools-image gateway-tools:matched-build
+```
+
+Use the semantic version implemented by the test ZAQ build and build the gateway
+`production` and `tools` Docker targets from the same gateway revision. The test
+loads the local images into a disposable cluster and verifies `gateway-init`
+completion, volume permissions, and managed TLS health over the Unix socket.
+It runs `arithmetic.add` through `gatewayctl` in a test-only ephemeral
+container, both at startup and after individual container restarts and Pod
+replacement. It also checks stale-socket recovery by Pod replacement and PVC
+retention after disabling the gateway.
+
 Release-automation tests cover source-SHA pinning, test namespace isolation,
 retention boundaries, pagination, dry runs, and deletion guards without
 publishing or deleting live GitHub/GHCR artifacts. Never use live publication
