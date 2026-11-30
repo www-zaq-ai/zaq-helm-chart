@@ -283,8 +283,11 @@ The gateway and ZAQ share a pod-local directory with owner-only permissions.
 Both use UID `1000` and the chart requires `podSecurityContext.fsGroup: 1000`
 for volume preparation. The gateway publishes its manifest, certificates, and
 Unix socket at runtime; ZAQ mounts the directory read-only. No gateway TCP port,
-Service, or Ingress is needed. See [gateway operations](operations.md#commercial-gateway)
-for checking the connection and recovering from an unclean restart.
+Service, or Ingress is needed. Gateway-enabled Pods use DNS for service discovery;
+Kubernetes service-link environment variables are disabled because the gateway
+rejects unknown `GATEWAY_*` variables. See
+[gateway operations](operations.md#commercial-gateway) for checking the
+connection and recovering from an unclean restart.
 
 ## First login
 

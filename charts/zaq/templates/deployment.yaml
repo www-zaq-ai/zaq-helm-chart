@@ -32,6 +32,10 @@ spec:
     spec:
       serviceAccountName: {{ include "zaq.serviceAccount" . | quote }}
       automountServiceAccountToken: false
+      {{- if $gateway.image }}
+      {{/* The gateway rejects unknown GATEWAY_* variables, including service links. */}}
+      enableServiceLinks: false
+      {{- end }}
       terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}

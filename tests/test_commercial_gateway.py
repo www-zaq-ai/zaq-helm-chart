@@ -12,6 +12,7 @@ MATCHED_APP = {"repository": "registry.example.com/zaq-managed-tls", "tag": "mat
 class CommercialGatewayTests(unittest.TestCase):
     def test_empty_image_leaves_render_unchanged_even_with_pull_secret(self):
         baseline = documents(render({"imagePullSecrets": [{"name": "app-registry"}]}))
+        self.assertNotIn("enableServiceLinks", pod(baseline))
         for gateway in (None, {"imagePullSecret": "gateway-registry"}):
             with self.subTest(gateway=gateway):
                 values = {"imagePullSecrets": [{"name": "app-registry"}], "commercialGateway": gateway}
@@ -27,6 +28,7 @@ class CommercialGatewayTests(unittest.TestCase):
                     "commercialGateway": {"image": IMAGE, "pullPolicy": "Always", "resources": resources},
                 }))
                 spec = pod(docs)
+                self.assertIs(spec["enableServiceLinks"], False)
                 init, *other_init = spec["initContainers"]
                 app, gateway = spec["containers"]
                 self.assertEqual(init["name"], "gateway-init")
