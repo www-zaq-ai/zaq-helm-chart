@@ -19,13 +19,12 @@ class CommercialGatewayTests(unittest.TestCase):
                 self.assertEqual(documents(render(values)), baseline)
 
     def test_init_and_sidecar_share_exact_image_and_private_volume(self):
-        resources = {"requests": {"cpu": "50m", "memory": "64Mi"}}
         for provisioning in (True, False):
             with self.subTest(provisioning=provisioning):
                 docs = documents(render({
                     "image": MATCHED_APP,
                     "database": {"provisioning": {"enabled": provisioning}},
-                    "commercialGateway": {"image": IMAGE, "pullPolicy": "Always", "resources": resources},
+                    "commercialGateway": {"image": IMAGE, "pullPolicy": "Always"},
                 }))
                 spec = pod(docs)
                 self.assertIs(spec["enableServiceLinks"], False)
@@ -38,7 +37,6 @@ class CommercialGatewayTests(unittest.TestCase):
                 self.assertNotIn("command", gateway)
                 self.assertNotIn("args", gateway)
                 self.assertNotIn("ports", gateway)
-                self.assertEqual(gateway["resources"], resources)
                 self.assertEqual(spec["securityContext"]["runAsUser"], 1000)
                 self.assertEqual(spec["securityContext"]["fsGroup"], 1000)
                 mount = {"name": "gateway-shared", "mountPath": "/run/gateway"}
@@ -59,6 +57,25 @@ class CommercialGatewayTests(unittest.TestCase):
                 self.assertIn({"name": "gateway-shared", "emptyDir": {}}, spec["volumes"])
                 self.assertTrue(all("gateway-shared" not in str(item) for item in other_init))
                 self.assertFalse(any(doc["kind"] == "Secret" for doc in docs))
+
+    def test_init_and_sidecar_share_default_and_overridden_resources(self):
+        defaults = {
+            "requests": {"cpu": "100m", "memory": "64Mi"},
+            "limits": {"cpu": "500m", "memory": "256Mi"},
+        }
+        overridden = {
+            "requests": {"cpu": "100m", "memory": "96Mi"},
+            "limits": {"cpu": "250m", "memory": "256Mi"},
+        }
+        for resources, expected in (
+            ({}, defaults),
+            ({"resources": {}}, defaults),
+            ({"resources": {"requests": {"memory": "96Mi"}, "limits": {"cpu": "250m"}}}, overridden),
+        ):
+            with self.subTest(resources=resources):
+                spec = pod(documents(render({"commercialGateway": {"image": IMAGE, **resources}})))
+                self.assertEqual(spec["initContainers"][0]["resources"], expected)
+                self.assertEqual(spec["containers"][1]["resources"], expected)
 
     def test_pull_secret_merges_only_into_deployment(self):
         for existing in ([], [{"name": "gateway-registry"}]):

@@ -52,6 +52,8 @@ spec:
           command: ["/usr/local/bin/gateway-init"]
           securityContext:
             {{- include "zaq.commercialGatewaySecurityContext" . | nindent 12 }}
+          resources:
+            {{- toYaml (default dict $gateway.resources) | nindent 12 }}
           env:
             - name: GATEWAY_SHARED_ROOT
               value: {{ $gatewayRoot | quote }}

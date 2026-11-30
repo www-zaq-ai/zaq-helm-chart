@@ -22,7 +22,9 @@ def question_schema(name):
     for part in name.split("."):
         if "$ref" in node:
             node = SCHEMA["definitions"][node["$ref"].split("/")[-1]]
-        node = node["properties"][part]
+        node = node.get("properties", {}).get(part, node.get("additionalProperties"))
+        if node is None or not isinstance(node, dict):
+            raise KeyError(name)
     if "$ref" in node:
         node = SCHEMA["definitions"][node["$ref"].split("/")[-1]]
     return node
@@ -132,6 +134,11 @@ class PresentationTests(unittest.TestCase):
         self.assertFalse(pull_secret.get("required", False))
         # Rancher 2.10 evaluates `if` as a Jexl expression.
         self.assertEqual(pull_secret["if"], "!!commercialGateway.image")
+        for kind in ("requests", "limits"):
+            for quantity in ("cpu", "memory"):
+                question = questions[f"commercialGateway.resources.{kind}.{quantity}"]
+                self.assertEqual(question["type"], "string")
+                self.assertEqual(question["if"], "!!commercialGateway.image")
         documents(render({"database": {"tls": {"enabled": True, "libpqMode": "verify-ca"}},
                           "preflight": {"enabled": True}}))
 

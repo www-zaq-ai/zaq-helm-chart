@@ -131,6 +131,10 @@ namespace, then set `commercialGateway.imagePullSecret` to its name. Both fields
 are in the Rancher install form. The chart adds the name to the Pod's
 `imagePullSecrets`; registry credentials never pass through Helm.
 
+Both gateway containers use `commercialGateway.resources`, with CPU/memory
+requests of `100m`/`64Mi` and limits of `500m`/`256Mi` by default. Override
+the four settings in Rancher's **Commercial Gateway** group or in Helm values.
+
 The gateway init container prepares an owner-only (`0700`) pod-local directory.
 The sidecar writes its manifest, credentials and Unix socket there; ZAQ mounts
 it read-only. Both run as UID `1000` and the Pod requires `fsGroup: 1000`.
