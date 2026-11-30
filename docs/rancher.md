@@ -82,9 +82,9 @@ empty to install ZAQ without the gateway. For a private image, select the
 with your registry credentials in the release namespace before installing; the
 form passes only its name.
 
-Use the installation YAML values editor to select the matching ZAQ image; the
-default ZAQ image does not support the managed TLS contract. See the
-[gateway deployment example](deployment.md#optional-commercial-gateway).
+To connect ZAQ to the gateway, use the installation YAML values editor to select
+a matching ZAQ image. The default ZAQ image can run alongside the gateway without
+connecting. See the [gateway deployment example](deployment.md#optional-commercial-gateway).
 
 ### Additional application environment variables
 

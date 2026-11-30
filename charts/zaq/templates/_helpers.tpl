@@ -138,10 +138,6 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end -}}
 
 {{- define "zaq.validateCommercialGateway" -}}
-{{/* Replace this guard with a version check once a compatible upstream image is released and verified. */}}
-{{- if eq .Values.image.repository "ghcr.io/www-zaq-ai/zaq" -}}
-  {{- fail "commercialGateway.image requires a matching ZAQ build with managed gateway TLS; no compatible upstream release has been verified. Set image.repository and the corresponding image tag or digest for a matching build" -}}
-{{- end -}}
 {{- $appUID := .Values.podSecurityContext.runAsUser -}}
 {{- if hasKey .Values.securityContext "runAsUser" -}}
   {{- $appUID = .Values.securityContext.runAsUser -}}

@@ -2,7 +2,7 @@
 
 import unittest
 
-from test_chart import documents, env, pod, render, resource
+from test_chart import DEFAULTS, documents, env, pod, render, resource
 
 
 IMAGE = "registry.example.com/commercial-gateway@sha256:" + "a" * 64
@@ -74,9 +74,20 @@ class CommercialGatewayTests(unittest.TestCase):
                 ])
                 self.assertEqual(resource(docs, "Job")["spec"]["template"]["spec"]["imagePullSecrets"], refs)
 
-    def test_incompatible_app_image_and_security_settings_fail(self):
+    def test_gateway_can_run_with_default_zaq_image(self):
+        spec = pod(documents(render({"commercialGateway": {"image": IMAGE}})))
+        app, gateway = spec["containers"]
+        image = DEFAULTS["image"]
+        self.assertEqual(app["image"], f"{image['repository']}:{image['tag']}")
+        self.assertEqual(gateway["image"], IMAGE)
+
+    def test_gateway_still_requires_the_general_zaq_minimum(self):
+        failure = render({"image": {"tag": "v0.19.0"}, "commercialGateway": {"image": IMAGE}})
+        self.assertNotEqual(failure.returncode, 0)
+        self.assertIn("below minimum 0.19.1", failure.stderr)
+
+    def test_incompatible_security_settings_fail(self):
         cases = [
-            ({"image": {"repository": "ghcr.io/www-zaq-ai/zaq"}}, "matching ZAQ build"),
             ({"podSecurityContext": {"runAsUser": 1001}}, "ZAQ to run as UID 1000"),
             ({"securityContext": {"runAsUser": 0}}, "ZAQ to run as UID 1000"),
             ({"podSecurityContext": {"fsGroup": 1001}}, "podSecurityContext.fsGroup=1000"),

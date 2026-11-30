@@ -121,11 +121,10 @@ validated. No credential values belong in `global` or other Helm values.
 ## Optional commercial gateway
 
 Set `commercialGateway.image` to the full gateway image reference. Keep it empty
-to omit the sidecar and its setup. The image must include `gateway-init` and
-match the ZAQ build's managed TLS contract. The default ZAQ v0.19.2 image is
-incompatible; select a matching build using `image.repository`, `image.tag` or
-`image.digest`, and `image.appVersion` for a digest or non-semantic tag. No
-upstream ZAQ release has been verified for this integration yet.
+to omit the sidecar and its setup. The gateway image must include `gateway-init`.
+ZAQ connects only if its image supports the gateway's managed TLS contract. The
+default ZAQ v0.19.2 image can run alongside the gateway without connecting.
+To use the gateway from ZAQ, select a matching build in the `image` values.
 
 For a private image, create a registry pull Secret outside Helm in the release
 namespace, then set `commercialGateway.imagePullSecret` to its name. Both fields

@@ -42,8 +42,8 @@ saved values before upgrading, because the strict image schema rejects it.
   sidecar.
 
 Gateway-enabled installations require effective ZAQ UID `1000`,
-`podSecurityContext.fsGroup: 1000`, and a
-[matching ZAQ image](deployment.md#optional-commercial-gateway).
+and `podSecurityContext.fsGroup: 1000`. ZAQ connects to the gateway only with a
+[matching managed TLS build](deployment.md#optional-commercial-gateway).
 
 ## Rancher metadata
 

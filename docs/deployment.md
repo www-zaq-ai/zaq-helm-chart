@@ -252,19 +252,15 @@ Do not assume `--atomic` can undo a database schema change.
 Set `commercialGateway.image` to a full container image reference to add the
 gateway to each ZAQ Pod. Leaving it empty disables the sidecar and its related
 setup. The gateway image must include `/usr/local/bin/gateway-init` and implement
-the managed TLS contract with the selected ZAQ build. The default ZAQ v0.19.2
-image lacks this support. No upstream ZAQ release has been verified for this
-integration yet; the chart requires an explicitly selected matching ZAQ build
-until that release is available.
+the managed TLS contract. Helm accepts the gateway alongside any supported ZAQ
+image. The default ZAQ v0.19.2 image runs alongside the gateway without
+connecting. To use the gateway from ZAQ, select a ZAQ image that implements the
+matching managed TLS contract.
 
 For example, add the following to your installation values alongside the
 database and storage settings. The image references are placeholders:
 
 ```yaml
-image:
-  repository: registry.example.com/zaq-managed-tls
-  tag: matched-build
-  appVersion: "0.19.2"  # Use the actual version implemented by your ZAQ image.
 commercialGateway:
   image: registry.example.com/commercial-gateway:matched-build
   imagePullSecret: gateway-registry
