@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/www-zaq-ai/zaq-helm-chart/compare/chart-v0.1.0...chart-v0.2.0) (2026-11-30)
+
+
+### Features
+
+* **chart:** add optional commercial gateway sidecar ([#13](https://github.com/www-zaq-ai/zaq-helm-chart/issues/13)) ([b44ef10](https://github.com/www-zaq-ai/zaq-helm-chart/commit/b44ef10a7b2fc828dd5ae427667a959ef9d97a72))
+* commercial gateway sidecar resources ([#15](https://github.com/www-zaq-ai/zaq-helm-chart/issues/15)) ([4aa1413](https://github.com/www-zaq-ai/zaq-helm-chart/commit/4aa14137ec02e68e2371a6b473682a64e2dc23ca))
+
 ## 0.1.0 (2026-11-21)
 
 
