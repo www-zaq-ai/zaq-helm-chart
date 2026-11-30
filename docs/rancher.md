@@ -74,6 +74,18 @@ values and select the shared mode instead. Unlike the earlier libpq `prefer`
 defaults, TLS off now means explicit plaintext; enable the switch for a
 TLS-required database. Never disable schema validation to retain old keys.
 
+### Commercial gateway
+
+In **Commercial Gateway**, enter the full gateway image reference. Leave it
+empty to install ZAQ without the gateway. For a private image, select the
+**Existing registry pull Secret** after entering the image. Create this Secret
+with your registry credentials in the release namespace before installing; the
+form passes only its name.
+
+Use the installation YAML values editor to select the matching ZAQ image; the
+default ZAQ image does not support the managed TLS contract. See the
+[gateway deployment example](deployment.md#optional-commercial-gateway).
+
 ### Additional application environment variables
 
 The **Application → Additional application environment variables** key/value

@@ -76,6 +76,9 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 
 {{- define "zaq.validate" -}}
 {{- $_ := include "zaq.appVersion" . -}}
+{{- if (default dict .Values.commercialGateway).image -}}
+  {{- include "zaq.validateCommercialGateway" . -}}
+{{- end -}}
 {{- $ca := .Values.database.tls.ca -}}
 {{- $dbaKeys := .Values.database.provisioning.keys | default (dict) -}}
 {{- if and $ca.existingSecret (eq $ca.existingSecret .Values.database.provisioning.existingSecret) (has $ca.key (list (get $dbaKeys "username" | default "username") (get $dbaKeys "password" | default "password"))) -}}
@@ -132,6 +135,32 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
   {{- if .Values.ingress.tls -}}{{- fail "ingress.tls cannot be combined with ingress.tlsEnabled=true; choose simple TLS or the advanced list" -}}{{- end -}}
 {{- end -}}
 {{- if hasKey .Values.persistence.annotations "helm.sh/resource-policy" -}}{{- fail "use persistence.retain instead of the resource-policy annotation" -}}{{- end -}}
+{{- end -}}
+
+{{- define "zaq.validateCommercialGateway" -}}
+{{/* Replace this guard with a version check once a compatible upstream image is released and verified. */}}
+{{- if eq .Values.image.repository "ghcr.io/www-zaq-ai/zaq" -}}
+  {{- fail "commercialGateway.image requires a matching ZAQ build with managed gateway TLS; no compatible upstream release has been verified. Set image.repository and the corresponding image tag or digest for a matching build" -}}
+{{- end -}}
+{{- $appUID := .Values.podSecurityContext.runAsUser -}}
+{{- if hasKey .Values.securityContext "runAsUser" -}}
+  {{- $appUID = .Values.securityContext.runAsUser -}}
+{{- end -}}
+{{- if ne (toJson $appUID) "1000" -}}
+  {{- fail "commercialGateway.image requires ZAQ to run as UID 1000" -}}
+{{- end -}}
+{{- if ne (toJson .Values.podSecurityContext.fsGroup) "1000" -}}
+  {{- fail "commercialGateway.image requires podSecurityContext.fsGroup=1000 to prepare the shared volume" -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "zaq.commercialGatewaySecurityContext" -}}
+runAsNonRoot: true
+runAsUser: 1000
+allowPrivilegeEscalation: false
+capabilities:
+  drop: [ALL]
+readOnlyRootFilesystem: true
 {{- end -}}
 
 {{- define "zaq.validateExtraEnvName" -}}

@@ -247,6 +247,45 @@ is needed because ZAQ runs migrations before serving. Startup failures prevent
 readiness; Helm waiting reports failure rather than a successful installation.
 Do not assume `--atomic` can undo a database schema change.
 
+## Optional commercial gateway
+
+Set `commercialGateway.image` to a full container image reference to add the
+gateway to each ZAQ Pod. Leaving it empty disables the sidecar and its related
+setup. The gateway image must include `/usr/local/bin/gateway-init` and implement
+the managed TLS contract with the selected ZAQ build. The default ZAQ v0.19.2
+image lacks this support. No upstream ZAQ release has been verified for this
+integration yet; the chart requires an explicitly selected matching ZAQ build
+until that release is available.
+
+For example, add the following to your installation values alongside the
+database and storage settings. The image references are placeholders:
+
+```yaml
+image:
+  repository: registry.example.com/zaq-managed-tls
+  tag: matched-build
+  appVersion: "0.19.2"  # Use the actual version implemented by your ZAQ image.
+commercialGateway:
+  image: registry.example.com/commercial-gateway:matched-build
+  imagePullSecret: gateway-registry
+```
+
+Prefer digest-pinned images. For a private registry, provision pull credentials
+externally in the release namespace before installation, typically in a
+`kubernetes.io/dockerconfigjson` Secret. Set `commercialGateway.imagePullSecret`
+to its name, or leave it empty when no additional pull Secret is needed.
+Kubernetes applies pull Secret references to the whole Pod. Use `imagePullSecrets`
+for any additional references needed by the ZAQ image. Helm receives Secret
+names only and neither creates nor reads registry credentials.
+For CLI installs, both gateway settings can also be passed with `--set-string`.
+
+The gateway and ZAQ share a pod-local directory with owner-only permissions.
+Both use UID `1000` and the chart requires `podSecurityContext.fsGroup: 1000`
+for volume preparation. The gateway publishes its manifest, certificates, and
+Unix socket at runtime; ZAQ mounts the directory read-only. No gateway TCP port,
+Service, or Ingress is needed. See [gateway operations](operations.md#commercial-gateway)
+for checking the connection and recovering from an unclean restart.
+
 ## First login
 
 ZAQ's migrations seed an `admin` Back Office account with initial password

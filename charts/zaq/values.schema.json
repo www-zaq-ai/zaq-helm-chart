@@ -57,6 +57,15 @@
       }
     },
     "imagePullSecrets": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["name"], "properties": {"name": {"$ref": "#/definitions/secretName"}}}},
+    "commercialGateway": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "image": {"type": "string", "not": {"pattern": "\\s|://|[?#]"}},
+        "imagePullSecret": {"anyOf": [{"const": ""}, {"$ref": "#/definitions/secretName"}]},
+        "pullPolicy": {"enum": ["Always", "IfNotPresent", "Never"]},
+        "resources": {"$ref": "#/definitions/resources"}
+      }
+    },
     "secrets": {
       "type": "object", "additionalProperties": false, "required": ["existingSecret", "keys"],
       "properties": {

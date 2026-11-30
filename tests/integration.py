@@ -70,7 +70,7 @@ def legacy_chart(directory):
     return destination
 
 
-def main():
+def main(scenario=None):
     cluster = "zaq-chart-" + secrets.token_hex(3)
     with tempfile.TemporaryDirectory(prefix="zaq-kind-") as directory:
         kubeconfig = str(Path(directory) / "kubeconfig")
@@ -210,6 +210,10 @@ def main():
             run(pgkubectl + ["rollout", "status", "deployment/postgres", "--timeout=300s"])
             assert not get("deployments")["items"]
             assert not get("services")["items"]  # No PostgreSQL workload/service in release namespace.
+
+            if scenario is not None:
+                scenario(cluster, kubectl, install, get, health)
+                return
 
             print("Testing mock chart installation independently of PostgreSQL", flush=True)
             run(["docker", "build", "-t", "zaq-chart-mock:test", str(ROOT / "tests" / "mock")])

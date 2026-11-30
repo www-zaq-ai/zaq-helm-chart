@@ -2,6 +2,19 @@ categories:
   - AI
   - Collaboration
 questions:
+  - variable: commercialGateway.image
+    default: ""
+    type: string
+    label: Commercial gateway image
+    description: Full container image reference, preferably pinned by digest. Leave empty to disable the gateway. Requires a matching managed-TLS ZAQ image configured in the chart values.
+    group: Commercial Gateway
+  - variable: commercialGateway.imagePullSecret
+    default: ""
+    type: secret
+    label: Existing registry pull Secret
+    description: Optional Secret name in the release namespace. Configure registry credentials in the cluster before installing.
+    if: "!!commercialGateway.image"
+    group: Commercial Gateway
   - variable: database.host
     default: postgresql
     type: string

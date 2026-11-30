@@ -74,7 +74,8 @@ class PresentationTests(unittest.TestCase):
 
     def test_only_secret_names_and_key_mappings_not_credentials(self):
         selectors = {q["variable"] for q in self.questions if q["type"] == "secret"}
-        self.assertEqual(selectors, {"secrets.existingSecret", "database.provisioning.existingSecret", "database.tls.ca.existingSecret"})
+        self.assertEqual(selectors, {"secrets.existingSecret", "database.provisioning.existingSecret",
+                                     "database.tls.ca.existingSecret", "commercialGateway.imagePullSecret"})
         self.assertFalse(any(q["type"] == "password" for q in self.questions))
         self.assertFalse(any(q["type"] == "yaml" for q in self.questions))  # Rancher 2.10 emits text, not typed arrays.
         for q in self.questions:
@@ -120,6 +121,17 @@ class PresentationTests(unittest.TestCase):
         for name in ["database.tls.libpqMode", "database.tls.ca.existingSecret", "database.tls.ca.key"]:
             self.assertFalse(visible(questions[name], DEFAULTS))
             self.assertTrue(visible(questions[name], enabled))
+
+    def test_commercial_gateway_form_uses_image_and_optional_secret_reference(self):
+        questions = {q["variable"]: q for q in self.questions}
+        image = questions["commercialGateway.image"]
+        pull_secret = questions["commercialGateway.imagePullSecret"]
+        self.assertEqual(image["type"], "string")
+        self.assertFalse(image.get("required", False))
+        self.assertEqual(pull_secret["type"], "secret")
+        self.assertFalse(pull_secret.get("required", False))
+        # Rancher 2.10 evaluates `if` as a Jexl expression.
+        self.assertEqual(pull_secret["if"], "!!commercialGateway.image")
         documents(render({"database": {"tls": {"enabled": True, "libpqMode": "verify-ca"}},
                           "preflight": {"enabled": True}}))
 
