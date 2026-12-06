@@ -138,6 +138,8 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end -}}
 
 {{- define "zaq.validateCommercialGateway" -}}
+{{- $bindingKeys := default dict .Values.commercialGateway.portalBindingKeys -}}
+{{- $_ := required "commercialGateway.portalBindingKeys.existingConfigMap is required when commercialGateway.image is set" $bindingKeys.existingConfigMap -}}
 {{- $appUID := .Values.podSecurityContext.runAsUser -}}
 {{- if hasKey .Values.securityContext "runAsUser" -}}
   {{- $appUID = .Values.securityContext.runAsUser -}}

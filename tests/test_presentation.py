@@ -124,7 +124,7 @@ class PresentationTests(unittest.TestCase):
             self.assertFalse(visible(questions[name], DEFAULTS))
             self.assertTrue(visible(questions[name], enabled))
 
-    def test_commercial_gateway_form_uses_image_and_optional_secret_reference(self):
+    def test_commercial_gateway_form_uses_image_and_configmap_and_secret_references(self):
         questions = {q["variable"]: q for q in self.questions}
         image = questions["commercialGateway.image"]
         pull_secret = questions["commercialGateway.imagePullSecret"]
@@ -134,6 +134,11 @@ class PresentationTests(unittest.TestCase):
         self.assertFalse(pull_secret.get("required", False))
         # Rancher 2.10 evaluates `if` as a Jexl expression.
         self.assertEqual(pull_secret["if"], "!!commercialGateway.image")
+        for field in ("existingConfigMap", "key"):
+            question = questions[f"commercialGateway.portalBindingKeys.{field}"]
+            self.assertEqual(question["type"], "string")
+            self.assertEqual(question["if"], "!!commercialGateway.image")
+            self.assertEqual(question.get("required", False), field == "existingConfigMap")
         for kind in ("requests", "limits"):
             for quantity in ("cpu", "memory"):
                 question = questions[f"commercialGateway.resources.{kind}.{quantity}"]

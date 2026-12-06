@@ -157,6 +157,7 @@ spec:
             {{- include "zaq.databaseCaMount" . | nindent 12 }}
             {{- end }}
         {{- if $gateway.image }}
+        {{- $bindingKeys := default dict $gateway.portalBindingKeys }}
         - name: commercial-gateway
           image: {{ $gateway.image | quote }}
           imagePullPolicy: {{ $gatewayPullPolicy }}
@@ -167,6 +168,11 @@ spec:
           env:
             - name: GATEWAY_SHARED_ROOT
               value: {{ $gatewayRoot | quote }}
+            - name: GATEWAY_PORTAL_BINDING_KEYS
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ $bindingKeys.existingConfigMap | quote }}
+                  key: {{ $bindingKeys.key | default "GATEWAY_PORTAL_BINDING_KEYS" | quote }}
           volumeMounts:
             - name: gateway-shared
               mountPath: {{ $gatewayMount | quote }}

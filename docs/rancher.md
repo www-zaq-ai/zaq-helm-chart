@@ -82,6 +82,12 @@ empty to install ZAQ without the gateway. For a private image, select the
 with your registry credentials in the release namespace before installing; the
 form passes only its name.
 
+Before installing with the gateway enabled, create the
+[Portal binding keys ConfigMap](deployment.md#optional-commercial-gateway) in
+the release namespace. Enter its name in **Existing Portal binding keys
+ConfigMap**. Leave **Portal binding keys ConfigMap entry** at
+`GATEWAY_PORTAL_BINDING_KEYS` unless you used a different data entry.
+
 The four CPU and memory resource fields in **Commercial Gateway** apply to
 both the sidecar and its setup container. Both default to requests of `100m`
 CPU and `64Mi` memory and limits of `500m` CPU and `256Mi` memory. Adjust the

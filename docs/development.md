@@ -87,12 +87,15 @@ available in local Docker, then run:
 python -u tests/integration_gateway.py \
   --zaq-image zaq-managed-tls:matched-build --zaq-version 0.19.2 \
   --gateway-image commercial-gateway:matched-build \
-  --tools-image gateway-tools:matched-build
+  --tools-image gateway-tools:matched-build \
+  --portal-binding-keys "$(jq -c .portal_binding_keys /path/to/gateway/tests/fixtures/portal-enrollment-v1.json)"
 ```
 
 Use the semantic version implemented by the test ZAQ build and build the gateway
-`production` and `tools` Docker targets from the same gateway revision. The test
-loads the local images into a disposable cluster and verifies `gateway-init`
+`production` and `tools` Docker targets from the same revision supporting Portal
+binding keys. Pass a JSON object of test Portal binding public keys, such as
+those from the gateway fixture above. The test creates a ConfigMap in the
+disposable release namespace, loads the local images, and verifies `gateway-init`
 completion, volume permissions, and managed TLS health over the Unix socket.
 It runs `arithmetic.add` through `gatewayctl` in a test-only ephemeral
 container, both at startup and after individual container restarts and Pod

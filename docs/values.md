@@ -36,6 +36,12 @@ saved values before upgrading, because the strict image schema rejects it.
 - `commercialGateway.imagePullSecret`: `""`; optional existing registry Secret
   name in the release namespace. Appended to the Deployment Pod's
   `imagePullSecrets` when the gateway is enabled, without adding a duplicate.
+- `commercialGateway.portalBindingKeys.existingConfigMap`: `""`; required when
+  the gateway image is set. Names an existing ConfigMap in the release namespace
+  containing the JSON object of Portal binding public keys.
+- `commercialGateway.portalBindingKeys.key`: `GATEWAY_PORTAL_BINDING_KEYS`;
+  selects the ConfigMap data entry injected into the gateway sidecar. See
+  [ConfigMap setup and updates](deployment.md#optional-commercial-gateway).
 - `commercialGateway.pullPolicy`: `IfNotPresent`; also `Always` or `Never`.
   Applies to setup and the gateway sidecar.
 - `commercialGateway.resources`: shared Kubernetes resource settings for

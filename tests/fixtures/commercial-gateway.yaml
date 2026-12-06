@@ -5,3 +5,5 @@ image:
 commercialGateway:
   image: registry.example.com/commercial-gateway:matched-build
   imagePullSecret: gateway-registry
+  portalBindingKeys:
+    existingConfigMap: portal-binding-keys

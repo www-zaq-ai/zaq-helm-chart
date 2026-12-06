@@ -251,20 +251,50 @@ Do not assume `--atomic` can undo a database schema change.
 
 Set `commercialGateway.image` to a full container image reference to add the
 gateway to each ZAQ Pod. Leaving it empty disables the sidecar and its related
-setup. The gateway image must include `/usr/local/bin/gateway-init` and implement
-the managed TLS contract. Helm accepts the gateway alongside any supported ZAQ
-image. The default ZAQ v0.19.2 image runs alongside the gateway without
-connecting. To use the gateway from ZAQ, select a ZAQ image that implements the
-matching managed TLS contract.
+setup. The gateway image must include `/usr/local/bin/gateway-init`, support
+`GATEWAY_PORTAL_BINDING_KEYS`, and implement the managed TLS contract. Helm
+accepts the gateway alongside any supported ZAQ image. The default ZAQ v0.19.2
+image runs alongside the gateway without connecting. To use the gateway from
+ZAQ, select a ZAQ image that implements the matching managed TLS contract.
 
-For example, add the following to your installation values alongside the
-database and storage settings. The image references are placeholders:
+Before installing or upgrading with the gateway enabled, create a ConfigMap
+in the **release namespace**. Set its `GATEWAY_PORTAL_BINDING_KEYS` data entry
+to a JSON object as a string, mapping Portal signer IDs to the corresponding
+unpadded base64url-encoded ML-DSA-65 public keys. For example, apply this
+ConfigMap to the release namespace after substituting your Portal's public key:
+
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: portal-binding-keys
+data:
+  GATEWAY_PORTAL_BINDING_KEYS: '{"binding-2026-01":"<public-key>"}'
+```
+
+Reference the ConfigMap in your installation values alongside the database and
+storage settings. Replace the placeholder image with your gateway image:
 
 ```yaml
 commercialGateway:
   image: registry.example.com/commercial-gateway:matched-build
   imagePullSecret: gateway-registry
+  portalBindingKeys:
+    existingConfigMap: portal-binding-keys
 ```
+
+For CLI installs, pass the name with
+`--set-string commercialGateway.portalBindingKeys.existingConfigMap=portal-binding-keys`.
+Set `commercialGateway.portalBindingKeys.key` if you use a different data entry.
+The chart only references the entry. A missing ConfigMap or entry prevents the
+sidecar from starting; the gateway validates the JSON and its contents at startup.
+
+Gateway-enabled releases in one namespace can share a ConfigMap. Across
+namespaces, distribute the same ConfigMap to each release namespace. After
+updating the data, restart each gateway-enabled Deployment so its Pods receive
+the new keys (for example, `kubectl -n customer-a rollout restart deployment/customer-a-zaq`).
+A Helm upgrade that leaves the Pod template unchanged does not refresh the
+environment variable.
 
 Prefer digest-pinned images. For a private registry, provision pull credentials
 externally in the release namespace before installation, typically in a
@@ -273,7 +303,7 @@ to its name, or leave it empty when no additional pull Secret is needed.
 Kubernetes applies pull Secret references to the whole Pod. Use `imagePullSecrets`
 for any additional references needed by the ZAQ image. Helm receives Secret
 names only and neither creates nor reads registry credentials.
-For CLI installs, both gateway settings can also be passed with `--set-string`.
+For CLI installs, the image and pull Secret settings also accept `--set-string`.
 
 The gateway and ZAQ share a pod-local directory with owner-only permissions.
 Both use UID `1000` and the chart requires `podSecurityContext.fsGroup: 1000`
