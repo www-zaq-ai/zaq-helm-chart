@@ -62,6 +62,13 @@
       "properties": {
         "image": {"type": "string", "not": {"pattern": "\\s|://|[?#]"}},
         "imagePullSecret": {"anyOf": [{"const": ""}, {"$ref": "#/definitions/secretName"}]},
+        "portalBindingKeys": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "existingConfigMap": {"type": "string", "maxLength": 253, "pattern": "^([a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*)?$"},
+            "key": {"allOf": [{"$ref": "#/definitions/key"}, {"maxLength": 253, "not": {"pattern": "^\\.(\\.|$)"}}]}
+          }
+        },
         "pullPolicy": {"enum": ["Always", "IfNotPresent", "Never"]},
         "resources": {"$ref": "#/definitions/resources"}
       }

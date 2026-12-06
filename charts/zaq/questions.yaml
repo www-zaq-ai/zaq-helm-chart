@@ -15,6 +15,21 @@ questions:
     description: Optional Secret name in the release namespace. Configure registry credentials in the cluster before installing.
     if: "!!commercialGateway.image"
     group: Commercial Gateway
+  - variable: commercialGateway.portalBindingKeys.existingConfigMap
+    default: ""
+    type: string
+    required: true
+    label: Existing Portal binding keys ConfigMap
+    description: Create this ConfigMap in the release namespace before installing. It contains the JSON object of Portal binding public keys.
+    if: "!!commercialGateway.image"
+    group: Commercial Gateway
+  - variable: commercialGateway.portalBindingKeys.key
+    default: GATEWAY_PORTAL_BINDING_KEYS
+    type: string
+    label: Portal binding keys ConfigMap entry
+    description: Name of the ConfigMap data entry, not its contents.
+    if: "!!commercialGateway.image"
+    group: Commercial Gateway
   - variable: commercialGateway.resources.requests.cpu
     default: 100m
     type: string

@@ -10,6 +10,8 @@ from integration import DATABASE_NAMESPACE, main as kind_integration, run
 DIAGNOSTICS = "gateway-diagnostics"
 GATEWAY_VOLUME = "/run/gateway"
 CONTROL_SOCKET = f"{GATEWAY_VOLUME}/shared/gateway.control.sock"
+KEYS_CONFIGMAP = "portal-binding-keys"
+KEYS_ENTRY = "GATEWAY_PORTAL_BINDING_KEYS"
 
 
 def until(description, ready, timeout=180):
@@ -48,7 +50,10 @@ def exercise(images, cluster, kubectl, install, get, health):
     repository, tag = images.zaq_image.rsplit(":", 1)
     values = {
         "image": {"repository": repository, "tag": tag, "appVersion": images.zaq_version, "pullPolicy": "Never"},
-        "commercialGateway": {"image": images.gateway_image, "pullPolicy": "Never"},
+        "commercialGateway": {
+            "image": images.gateway_image, "pullPolicy": "Never",
+            "portalBindingKeys": {"existingConfigMap": KEYS_CONFIGMAP},
+        },
         "database": {"host": f"postgresql.{DATABASE_NAMESPACE}.svc.cluster.local"},
         "persistence": {"size": "1Gi", "retain": False},
     }
@@ -158,6 +163,10 @@ print(paths['credential_generation'])
         until("ZAQ managed gateway health", lambda: gateway_health() == "healthy")
 
     print("Testing real ZAQ and gateway managed TLS over UDS", flush=True)
+    run(kubectl + ["create", "-f", "-"], json.dumps({
+        "apiVersion": "v1", "kind": "ConfigMap", "metadata": {"name": KEYS_CONFIGMAP},
+        "data": {KEYS_ENTRY: images.portal_binding_keys},
+    }))
     install(release, values)
     health(release)
     pod = deployment_pod()
@@ -215,6 +224,7 @@ print(paths['credential_generation'])
     assert {item["name"] for item in deployment_pod()["spec"]["containers"]} == {"zaq"}
     assert "gateway-shared" not in {item["name"] for item in deployment_pod()["spec"]["volumes"]}
     assert get("pvc", deployment)["metadata"]["uid"] == pvc_uid
+    assert get("configmap", KEYS_CONFIGMAP)["data"][KEYS_ENTRY] == images.portal_binding_keys
     app_exec("test", "-f", "/zaq/volumes/gateway-test")
     print("Gateway Kind integration passed", flush=True)
 
@@ -225,6 +235,7 @@ if __name__ == "__main__":
     parser.add_argument("--zaq-version", required=True, help="Full semantic version implemented by the ZAQ image")
     parser.add_argument("--gateway-image", required=True, help="Locally available gateway image with gateway-init")
     parser.add_argument("--tools-image", required=True, help="Locally available matching gateway tools image with gatewayctl")
+    parser.add_argument("--portal-binding-keys", required=True, help="JSON object of test Portal binding public keys")
     args = parser.parse_args()
     if "@" in args.zaq_image or ":" not in args.zaq_image.rsplit("/", 1)[-1]:
         parser.error("--zaq-image must include an explicit tag; tag digest-pinned images locally first")
