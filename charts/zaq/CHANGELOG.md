@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.0](https://github.com/www-zaq-ai/zaq-helm-chart/compare/chart-v0.1.0...chart-v0.2.0) (2026-12-06)
+
+
+### Features
+
+* **chart:** add optional commercial gateway sidecar ([#13](https://github.com/www-zaq-ai/zaq-helm-chart/issues/13)) ([b44ef10](https://github.com/www-zaq-ai/zaq-helm-chart/commit/b44ef10a7b2fc828dd5ae427667a959ef9d97a72))
+* **chart:** load gateway Portal binding keys from a ConfigMap ([#16](https://github.com/www-zaq-ai/zaq-helm-chart/issues/16)) ([bfa2e91](https://github.com/www-zaq-ai/zaq-helm-chart/commit/bfa2e910df8c0a0f35ad2e75bdf88ddd43295b9e))
+* commercial gateway sidecar resources ([#15](https://github.com/www-zaq-ai/zaq-helm-chart/issues/15)) ([4aa1413](https://github.com/www-zaq-ai/zaq-helm-chart/commit/4aa14137ec02e68e2371a6b473682a64e2dc23ca))
+
 ## 0.1.0 (2026-11-21)
 
 
