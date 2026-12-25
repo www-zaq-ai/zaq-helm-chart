@@ -45,6 +45,17 @@ particular, when switching from a selected StorageClass to an existing PVC,
 clear `persistence.storageClass` to `null`/unset: hiding a field does not clear
 its previous answer. To clear an existing PVC answer, use `existingClaim: ""`.
 
+### ZAQ version
+
+Set **ZAQ Application → ZAQ Version** to the exact published image tag, such
+as `v0.20.2`, or leave the default `v0.19.2`. The field sets `image.tag`. Helm
+checks semantic version syntax and enforces the minimum `v0.19.1` during install
+or upgrade. There is no upper limit or list of approved tags. Use the `v`
+prefix for official ZAQ images: the tag is used exactly as entered.
+
+Use Values YAML for custom images and digest pins. If `image.digest` is set,
+it takes precedence over the tag. See [image settings](values.md#names-and-image).
+
 ### Application database TLS
 
 The **Database TLS** group selects verified application TLS and an optional
@@ -82,11 +93,12 @@ empty to install ZAQ without the gateway. For a private image, select the
 with your registry credentials in the release namespace before installing; the
 form passes only its name.
 
-Before installing with the gateway enabled, create the
-[Portal binding keys ConfigMap](deployment.md#optional-commercial-gateway) in
-the release namespace. Enter its name in **Existing Portal binding keys
-ConfigMap**. Leave **Portal binding keys ConfigMap entry** at
-`GATEWAY_PORTAL_BINDING_KEYS` unless you used a different data entry.
+Before installing or upgrading with the gateway enabled, populate the
+[gateway public keys ConfigMap](deployment.md#optional-commercial-gateway) in
+the release namespace. Enter its name in **Existing Gateway public keys
+ConfigMap**. Use the default names for the **Portal binding keys ConfigMap
+entry**, **License signing keys ConfigMap entry**, and **License delivery keys
+ConfigMap entry** unless your ConfigMap uses different entry names.
 
 The four CPU and memory resource fields in **Commercial Gateway** apply to
 both the sidecar and its setup container. Both default to requests of `100m`

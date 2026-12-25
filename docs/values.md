@@ -38,10 +38,15 @@ saved values before upgrading, because the strict image schema rejects it.
   `imagePullSecrets` when the gateway is enabled, without adding a duplicate.
 - `commercialGateway.portalBindingKeys.existingConfigMap`: `""`; required when
   the gateway image is set. Names an existing ConfigMap in the release namespace
-  containing the JSON object of Portal binding public keys.
-- `commercialGateway.portalBindingKeys.key`: `GATEWAY_PORTAL_BINDING_KEYS`;
-  selects the ConfigMap data entry injected into the gateway sidecar. See
+  containing all three public-key maps. See
   [ConfigMap setup and updates](deployment.md#optional-commercial-gateway).
+- `commercialGateway.portalBindingKeys.key`: `GATEWAY_PORTAL_BINDING_KEYS`;
+  selects the required ConfigMap entry for Portal binding public keys.
+- `commercialGateway.licenseKeys.key`: `GATEWAY_LICENSE_KEYS`; selects the
+  required entry for license signing public keys in the same ConfigMap.
+- `commercialGateway.licenseDeliveryKeys.key`: `GATEWAY_LICENSE_DELIVERY_KEYS`;
+  selects the required entry for Portal license delivery public keys in the
+  same ConfigMap.
 - `commercialGateway.pullPolicy`: `IfNotPresent`; also `Always` or `Never`.
   Applies to setup and the gateway sidecar.
 - `commercialGateway.resources`: shared Kubernetes resource settings for

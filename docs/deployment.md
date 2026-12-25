@@ -252,16 +252,18 @@ Do not assume `--atomic` can undo a database schema change.
 Set `commercialGateway.image` to a full container image reference to add the
 gateway to each ZAQ Pod. Leaving it empty disables the sidecar and its related
 setup. The gateway image must include `/usr/local/bin/gateway-init`, support
-`GATEWAY_PORTAL_BINDING_KEYS`, and implement the managed TLS contract. Helm
-accepts the gateway alongside any supported ZAQ image. The default ZAQ v0.19.2
-image runs alongside the gateway without connecting. To use the gateway from
-ZAQ, select a ZAQ image that implements the matching managed TLS contract.
+all three environment variables below, and implement the managed TLS contract.
+Helm accepts the gateway alongside any supported ZAQ image. The default ZAQ
+v0.19.2 image runs alongside the gateway without connecting. To use the gateway
+from ZAQ, select a ZAQ image that implements the matching managed TLS contract.
 
-Before installing or upgrading with the gateway enabled, create a ConfigMap
-in the **release namespace**. Set its `GATEWAY_PORTAL_BINDING_KEYS` data entry
-to a JSON object as a string, mapping Portal signer IDs to the corresponding
-unpadded base64url-encoded ML-DSA-65 public keys. For example, apply this
-ConfigMap to the release namespace after substituting your Portal's public key:
+Before installing or upgrading with the gateway enabled, populate the
+ConfigMap in the **release namespace** with all three required entries. Each
+entry is a JSON object stored as a string, mapping signer IDs to unpadded
+base64url-encoded ML-DSA-65 public keys. Use the Portal's public keys for each
+purpose. Delivery keys must be distinct from binding and license signing keys.
+If your ConfigMap previously contained only binding keys, add the two license
+entries and select a compatible gateway image before upgrading.
 
 ```yaml
 apiVersion: v1
@@ -269,7 +271,9 @@ kind: ConfigMap
 metadata:
   name: portal-binding-keys
 data:
-  GATEWAY_PORTAL_BINDING_KEYS: '{"binding-2026-01":"<public-key>"}'
+  GATEWAY_PORTAL_BINDING_KEYS: '{"binding-2026-01":"<binding-public-key>"}'
+  GATEWAY_LICENSE_KEYS: '{"license-2026-01":"<license-signing-public-key>"}'
+  GATEWAY_LICENSE_DELIVERY_KEYS: '{"delivery-2026-01":"<license-delivery-public-key>"}'
 ```
 
 Reference the ConfigMap in your installation values alongside the database and
@@ -285,16 +289,18 @@ commercialGateway:
 
 For CLI installs, pass the name with
 `--set-string commercialGateway.portalBindingKeys.existingConfigMap=portal-binding-keys`.
-Set `commercialGateway.portalBindingKeys.key` if you use a different data entry.
-The chart only references the entry. A missing ConfigMap or entry prevents the
-sidecar from starting; the gateway validates the JSON and its contents at startup.
+Override `commercialGateway.portalBindingKeys.key`,
+`commercialGateway.licenseKeys.key`, or `commercialGateway.licenseDeliveryKeys.key`
+if you use different data entry names. The chart references each entry in the
+same ConfigMap. A missing ConfigMap or entry prevents the sidecar from starting;
+the gateway validates the configuration at startup.
 
 Gateway-enabled releases in one namespace can share a ConfigMap. Across
 namespaces, distribute the same ConfigMap to each release namespace. After
 updating the data, restart each gateway-enabled Deployment so its Pods receive
 the new keys (for example, `kubectl -n customer-a rollout restart deployment/customer-a-zaq`).
 A Helm upgrade that leaves the Pod template unchanged does not refresh the
-environment variable.
+environment variables.
 
 Prefer digest-pinned images. For a private registry, provision pull credentials
 externally in the release namespace before installation, typically in a

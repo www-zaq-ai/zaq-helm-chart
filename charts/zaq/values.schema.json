@@ -7,6 +7,7 @@
     "nonempty": {"type": "string", "minLength": 1},
     "secretName": {"type": "string", "minLength": 1, "maxLength": 253, "pattern": "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$"},
     "key": {"type": "string", "minLength": 1, "pattern": "^[a-zA-Z0-9._-]+$"},
+    "configMapKey": {"allOf": [{"$ref": "#/definitions/key"}, {"maxLength": 253, "not": {"pattern": "^\\.(\\.|$)"}}]},
     "identity": {"type": "string", "maxLength": 63, "pattern": "^([a-z_][a-z0-9_]{0,62})?$"},
     "annotations": {"type": "object", "additionalProperties": {"type": "string"}},
     "envName": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
@@ -66,8 +67,16 @@
           "type": "object", "additionalProperties": false,
           "properties": {
             "existingConfigMap": {"type": "string", "maxLength": 253, "pattern": "^([a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*)?$"},
-            "key": {"allOf": [{"$ref": "#/definitions/key"}, {"maxLength": 253, "not": {"pattern": "^\\.(\\.|$)"}}]}
+            "key": {"$ref": "#/definitions/configMapKey"}
           }
+        },
+        "licenseKeys": {
+          "type": "object", "additionalProperties": false,
+          "properties": {"key": {"$ref": "#/definitions/configMapKey"}}
+        },
+        "licenseDeliveryKeys": {
+          "type": "object", "additionalProperties": false,
+          "properties": {"key": {"$ref": "#/definitions/configMapKey"}}
         },
         "pullPolicy": {"enum": ["Always", "IfNotPresent", "Never"]},
         "resources": {"$ref": "#/definitions/resources"}

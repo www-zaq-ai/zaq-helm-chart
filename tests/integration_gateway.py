@@ -11,7 +11,6 @@ DIAGNOSTICS = "gateway-diagnostics"
 GATEWAY_VOLUME = "/run/gateway"
 CONTROL_SOCKET = f"{GATEWAY_VOLUME}/shared/gateway.control.sock"
 KEYS_CONFIGMAP = "portal-binding-keys"
-KEYS_ENTRY = "GATEWAY_PORTAL_BINDING_KEYS"
 
 
 def until(description, ready, timeout=180):
@@ -162,10 +161,15 @@ print(paths['credential_generation'])
             status(container).get("ready") and container_id(container) != previous))
         until("ZAQ managed gateway health", lambda: gateway_health() == "healthy")
 
+    public_key_maps = {
+        "GATEWAY_PORTAL_BINDING_KEYS": images.portal_binding_keys,
+        "GATEWAY_LICENSE_KEYS": images.license_keys,
+        "GATEWAY_LICENSE_DELIVERY_KEYS": images.license_delivery_keys,
+    }
     print("Testing real ZAQ and gateway managed TLS over UDS", flush=True)
     run(kubectl + ["create", "-f", "-"], json.dumps({
         "apiVersion": "v1", "kind": "ConfigMap", "metadata": {"name": KEYS_CONFIGMAP},
-        "data": {KEYS_ENTRY: images.portal_binding_keys},
+        "data": public_key_maps,
     }))
     install(release, values)
     health(release)
@@ -224,7 +228,7 @@ print(paths['credential_generation'])
     assert {item["name"] for item in deployment_pod()["spec"]["containers"]} == {"zaq"}
     assert "gateway-shared" not in {item["name"] for item in deployment_pod()["spec"]["volumes"]}
     assert get("pvc", deployment)["metadata"]["uid"] == pvc_uid
-    assert get("configmap", KEYS_CONFIGMAP)["data"][KEYS_ENTRY] == images.portal_binding_keys
+    assert get("configmap", KEYS_CONFIGMAP)["data"] == public_key_maps
     app_exec("test", "-f", "/zaq/volumes/gateway-test")
     print("Gateway Kind integration passed", flush=True)
 
@@ -236,6 +240,8 @@ if __name__ == "__main__":
     parser.add_argument("--gateway-image", required=True, help="Locally available gateway image with gateway-init")
     parser.add_argument("--tools-image", required=True, help="Locally available matching gateway tools image with gatewayctl")
     parser.add_argument("--portal-binding-keys", required=True, help="JSON object of test Portal binding public keys")
+    parser.add_argument("--license-keys", required=True, help="JSON object of test license signing public keys")
+    parser.add_argument("--license-delivery-keys", required=True, help="JSON object of test Portal delivery public keys")
     args = parser.parse_args()
     if "@" in args.zaq_image or ":" not in args.zaq_image.rsplit("/", 1)[-1]:
         parser.error("--zaq-image must include an explicit tag; tag digest-pinned images locally first")

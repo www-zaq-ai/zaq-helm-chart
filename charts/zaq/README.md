@@ -122,17 +122,21 @@ validated. No credential values belong in `global` or other Helm values.
 
 Set `commercialGateway.image` to the full gateway image reference. Keep it empty
 to omit the sidecar and its setup. The gateway image must include `gateway-init`
-and support `GATEWAY_PORTAL_BINDING_KEYS`.
+and support `GATEWAY_PORTAL_BINDING_KEYS`, `GATEWAY_LICENSE_KEYS`, and
+`GATEWAY_LICENSE_DELIVERY_KEYS`.
 ZAQ connects only if its image supports the gateway's managed TLS contract. The
 default ZAQ v0.19.2 image can run alongside the gateway without connecting.
 To use the gateway from ZAQ, select a matching build in the `image` values.
 
-Before installing or upgrading with the gateway enabled, create a ConfigMap
-in the release namespace with the Portal binding public keys as a JSON string
-under `GATEWAY_PORTAL_BINDING_KEYS`. Set
+Before installing or upgrading with the gateway enabled, put the Portal
+binding, license signing, and license delivery public-key maps in the same
+ConfigMap in the release namespace. All three entries are required, and each
+must contain a JSON object stored as a string. Set
 `commercialGateway.portalBindingKeys.existingConfigMap` to its name in Helm
-values or in Rancher's **Commercial Gateway** group. Override
-`commercialGateway.portalBindingKeys.key` to use a different data entry.
+values or in Rancher's **Commercial Gateway** group. Set
+`commercialGateway.portalBindingKeys.key`, `commercialGateway.licenseKeys.key`,
+or `commercialGateway.licenseDeliveryKeys.key` to override the default entry
+names, which match the environment variable names above.
 After updating the ConfigMap data, restart each Deployment that references it
 so the gateway reads the updated keys. See the
 [deployment guide](https://github.com/www-zaq-ai/zaq-helm-chart/blob/main/docs/deployment.md#optional-commercial-gateway)

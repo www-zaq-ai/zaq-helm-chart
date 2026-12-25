@@ -2,6 +2,15 @@ categories:
   - AI
   - Collaboration
 questions:
+  - variable: image.tag
+    default: v0.19.2
+    type: string
+    required: true
+    label: ZAQ Version
+    description: >-
+      Enter the exact published ZAQ image tag, including its v prefix.
+      The minimum supported version is v0.19.1.
+    group: ZAQ Application
   - variable: commercialGateway.image
     default: ""
     type: string
@@ -19,14 +28,28 @@ questions:
     default: ""
     type: string
     required: true
-    label: Existing Portal binding keys ConfigMap
-    description: Create this ConfigMap in the release namespace before installing. It contains the JSON object of Portal binding public keys.
+    label: Existing Gateway public keys ConfigMap
+    description: Create this ConfigMap in the release namespace before installing. It contains the Portal binding, license signing, and license delivery public key maps.
     if: "!!commercialGateway.image"
     group: Commercial Gateway
   - variable: commercialGateway.portalBindingKeys.key
     default: GATEWAY_PORTAL_BINDING_KEYS
     type: string
     label: Portal binding keys ConfigMap entry
+    description: Name of the ConfigMap data entry, not its contents.
+    if: "!!commercialGateway.image"
+    group: Commercial Gateway
+  - variable: commercialGateway.licenseKeys.key
+    default: GATEWAY_LICENSE_KEYS
+    type: string
+    label: License signing keys ConfigMap entry
+    description: Name of the ConfigMap data entry, not its contents.
+    if: "!!commercialGateway.image"
+    group: Commercial Gateway
+  - variable: commercialGateway.licenseDeliveryKeys.key
+    default: GATEWAY_LICENSE_DELIVERY_KEYS
+    type: string
+    label: License delivery keys ConfigMap entry
     description: Name of the ConfigMap data entry, not its contents.
     if: "!!commercialGateway.image"
     group: Commercial Gateway
