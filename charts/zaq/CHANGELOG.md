@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/www-zaq-ai/zaq-helm-chart/compare/chart-v0.2.0...chart-v0.3.0) (2026-12-25)
+
+
+### Features
+
+* **chart:** configure Gateway license keys and ZAQ version ([#17](https://github.com/www-zaq-ai/zaq-helm-chart/issues/17)) ([5c7e51e](https://github.com/www-zaq-ai/zaq-helm-chart/commit/5c7e51ef110a34edb9c90d388ed079a3b3fe566b))
+
 ## [0.2.0](https://github.com/www-zaq-ai/zaq-helm-chart/compare/chart-v0.1.0...chart-v0.2.0) (2026-12-06)
 
 
