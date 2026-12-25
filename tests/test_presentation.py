@@ -8,7 +8,7 @@ import unittest
 import jsonschema
 import yaml
 
-from test_chart import CHART, DEFAULTS, HELM, SCHEMA, documents, render
+from test_chart import CHART, DEFAULTS, HELM, SCHEMA, documents, pod, render
 
 
 def lookup(data, name):
@@ -124,6 +124,24 @@ class PresentationTests(unittest.TestCase):
             self.assertFalse(visible(questions[name], DEFAULTS))
             self.assertTrue(visible(questions[name], enabled))
 
+    def test_zaq_version_text_field_uses_helm_image_validation(self):
+        question = next(q for q in self.questions if q["variable"] == "image.tag")
+        self.assertEqual(question["type"], "string")
+        self.assertIs(question["required"], True)
+        self.assertNotIn("options", question)
+
+        for tag in ("v0.19.1", "v0.20.2", "1.0.0"):
+            with self.subTest(tag=tag):
+                spec = pod(documents(render({"image": {"tag": tag}})))
+                self.assertEqual(spec["containers"][0]["image"], f'{DEFAULTS["image"]["repository"]}:{tag}')
+
+        for tag, error in (("v0.19.0", "below minimum"), ("v0.20", "non-semantic tags"),
+                           ("latest", "non-semantic tags")):
+            with self.subTest(tag=tag):
+                result = render({"image": {"tag": tag}})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(error, result.stderr)
+
     def test_commercial_gateway_form_uses_image_and_configmap_and_secret_references(self):
         questions = {q["variable"]: q for q in self.questions}
         image = questions["commercialGateway.image"]
@@ -134,11 +152,18 @@ class PresentationTests(unittest.TestCase):
         self.assertFalse(pull_secret.get("required", False))
         # Rancher 2.10 evaluates `if` as a Jexl expression.
         self.assertEqual(pull_secret["if"], "!!commercialGateway.image")
-        for field in ("existingConfigMap", "key"):
-            question = questions[f"commercialGateway.portalBindingKeys.{field}"]
+        gateway_fields = {
+            "portalBindingKeys.existingConfigMap": "",
+            "portalBindingKeys.key": "GATEWAY_PORTAL_BINDING_KEYS",
+            "licenseKeys.key": "GATEWAY_LICENSE_KEYS",
+            "licenseDeliveryKeys.key": "GATEWAY_LICENSE_DELIVERY_KEYS",
+        }
+        for field, default in gateway_fields.items():
+            question = questions[f"commercialGateway.{field}"]
             self.assertEqual(question["type"], "string")
+            self.assertEqual(question["default"], default)
             self.assertEqual(question["if"], "!!commercialGateway.image")
-            self.assertEqual(question.get("required", False), field == "existingConfigMap")
+            self.assertEqual(question.get("required", False), field.endswith(".existingConfigMap"))
         for kind in ("requests", "limits"):
             for quantity in ("cpu", "memory"):
                 question = questions[f"commercialGateway.resources.{kind}.{quantity}"]

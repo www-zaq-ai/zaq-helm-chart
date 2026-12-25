@@ -7,7 +7,11 @@ from test_chart import DEFAULTS, documents, env, pod, render, resource
 
 IMAGE = "registry.example.com/commercial-gateway@sha256:" + "a" * 64
 MATCHED_APP = {"repository": "registry.example.com/zaq-managed-tls", "tag": "matched", "appVersion": "0.19.2"}
-KEYS_ENV = "GATEWAY_PORTAL_BINDING_KEYS"
+KEYS_ENV = {
+    "portalBindingKeys": "GATEWAY_PORTAL_BINDING_KEYS",
+    "licenseKeys": "GATEWAY_LICENSE_KEYS",
+    "licenseDeliveryKeys": "GATEWAY_LICENSE_DELIVERY_KEYS",
+}
 KEYS_CONFIGMAP = "portal-binding-keys"
 GATEWAY = {"image": IMAGE, "portalBindingKeys": {"existingConfigMap": KEYS_CONFIGMAP}}
 
@@ -18,7 +22,12 @@ class CommercialGatewayTests(unittest.TestCase):
         self.assertNotIn("enableServiceLinks", pod(baseline))
         for gateway in (
             None,
-            {"imagePullSecret": "gateway-registry", "portalBindingKeys": GATEWAY["portalBindingKeys"]},
+            {
+                "imagePullSecret": "gateway-registry",
+                "portalBindingKeys": GATEWAY["portalBindingKeys"],
+                "licenseKeys": {"key": "license-public.json"},
+                "licenseDeliveryKeys": {"key": "delivery-public.json"},
+            },
         ):
             with self.subTest(gateway=gateway):
                 values = {"imagePullSecrets": [{"name": "app-registry"}], "commercialGateway": gateway}
@@ -57,27 +66,31 @@ class CommercialGatewayTests(unittest.TestCase):
                     self.assertNotIn("envFrom", container)
                     self.assertEqual(container["volumeMounts"], [mount])
                 self.assertEqual(set(env(init)), {"GATEWAY_SHARED_ROOT"})
-                self.assertEqual(set(env(gateway)), {"GATEWAY_SHARED_ROOT", KEYS_ENV})
-                self.assertEqual(env(gateway)[KEYS_ENV], {
-                    "name": KEYS_ENV,
-                    "valueFrom": {"configMapKeyRef": {"name": KEYS_CONFIGMAP, "key": KEYS_ENV}},
-                })
+                self.assertEqual(set(env(gateway)), {"GATEWAY_SHARED_ROOT", *KEYS_ENV.values()})
+                for variable in KEYS_ENV.values():
+                    self.assertEqual(env(gateway)[variable], {
+                        "name": variable,
+                        "valueFrom": {"configMapKeyRef": {"name": KEYS_CONFIGMAP, "key": variable}},
+                    })
                 for container in (app, *other_init):
-                    self.assertNotIn(KEYS_ENV, env(container))
+                    self.assertTrue(set(KEYS_ENV.values()).isdisjoint(env(container)))
                 self.assertIn(dict(mount, readOnly=True), app["volumeMounts"])
                 self.assertEqual(env(app)["ZAQ_EXTENSION_SHARED_ROOT"]["value"], "/run/gateway/shared")
                 self.assertIn({"name": "gateway-shared", "emptyDir": {}}, spec["volumes"])
                 self.assertTrue(all("gateway-shared" not in str(item) for item in other_init))
                 self.assertFalse(any(doc["kind"] in {"Secret", "ConfigMap"} for doc in docs))
 
-    def test_binding_keys_configmap_entry_can_be_overridden(self):
-        values = dict(GATEWAY, portalBindingKeys={"existingConfigMap": KEYS_CONFIGMAP, "key": "public-keys.json"})
+    def test_public_key_configmap_entries_can_be_overridden(self):
+        values = dict(GATEWAY, portalBindingKeys=dict(GATEWAY["portalBindingKeys"]))
+        for field in KEYS_ENV:
+            values.setdefault(field, {})["key"] = f"{field}.json"
         docs = documents(render({"commercialGateway": values, "preflight": {"enabled": True}}))
         gateway = pod(docs)["containers"][1]
-        self.assertEqual(env(gateway)[KEYS_ENV]["valueFrom"], {
-            "configMapKeyRef": {"name": KEYS_CONFIGMAP, "key": "public-keys.json"},
-        })
-        self.assertNotIn(KEYS_ENV, str(resource(docs, "Job")))
+        for field, variable in KEYS_ENV.items():
+            self.assertEqual(env(gateway)[variable]["valueFrom"], {
+                "configMapKeyRef": {"name": KEYS_CONFIGMAP, "key": f"{field}.json"},
+            })
+            self.assertNotIn(variable, str(resource(docs, "Job")))
 
     def test_enabled_gateway_requires_binding_keys_configmap(self):
         for binding_keys in ({}, {"existingConfigMap": ""}, None):
@@ -153,13 +166,18 @@ class CommercialGatewayTests(unittest.TestCase):
             {"image": True}, {"image": " gateway"}, {"image": "https://registry.example.com/gateway"},
             {"imagePullSecret": "namespace/secret"}, {"pullPolicy": "Sometimes"},
             {"enabled": True}, {"resources": "none"},
-            {"portalBindingKeys": "{}"}, {"portalBindingKeys": {"value": "{}"}},
             {"portalBindingKeys": {"existingConfigMap": "namespace/config"}},
             {"portalBindingKeys": {"existingConfigMap": "portal..keys"}},
-            {"portalBindingKeys": {"key": ""}}, {"portalBindingKeys": {"key": "data/keys"}},
-            {"portalBindingKeys": {"key": "..keys"}},
         ):
             with self.subTest(gateway=gateway):
                 failure = render({"commercialGateway": gateway})
                 self.assertNotEqual(failure.returncode, 0)
                 self.assertIn("commercialGateway", failure.stderr)
+
+        for field in KEYS_ENV:
+            for value in ("{}", {"value": "{}"}, {"key": False}, {"key": ""},
+                          {"key": "data/keys"}, {"key": "..keys"}, {"key": "a" * 254}):
+                with self.subTest(field=field, value=value):
+                    failure = render({"commercialGateway": {field: value}})
+                    self.assertNotEqual(failure.returncode, 0)
+                    self.assertRegex(failure.stderr, rf"commercialGateway[./]{field}\b")
