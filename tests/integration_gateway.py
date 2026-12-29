@@ -165,6 +165,7 @@ print(paths['credential_generation'])
         "GATEWAY_PORTAL_BINDING_KEYS": images.portal_binding_keys,
         "GATEWAY_LICENSE_KEYS": images.license_keys,
         "GATEWAY_LICENSE_DELIVERY_KEYS": images.license_delivery_keys,
+        "GATEWAY_LICENSE_RECOVERY_KEYS": images.license_recovery_keys,
     }
     print("Testing real ZAQ and gateway managed TLS over UDS", flush=True)
     run(kubectl + ["create", "-f", "-"], json.dumps({
@@ -242,6 +243,7 @@ if __name__ == "__main__":
     parser.add_argument("--portal-binding-keys", required=True, help="JSON object of test Portal binding public keys")
     parser.add_argument("--license-keys", required=True, help="JSON object of test license signing public keys")
     parser.add_argument("--license-delivery-keys", required=True, help="JSON object of test Portal delivery public keys")
+    parser.add_argument("--license-recovery-keys", required=True, help="JSON object of test Portal recovery public keys")
     args = parser.parse_args()
     if "@" in args.zaq_image or ":" not in args.zaq_image.rsplit("/", 1)[-1]:
         parser.error("--zaq-image must include an explicit tag; tag digest-pinned images locally first")

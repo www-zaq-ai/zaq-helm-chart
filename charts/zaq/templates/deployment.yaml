@@ -160,6 +160,7 @@ spec:
         {{- $bindingKeys := default dict $gateway.portalBindingKeys }}
         {{- $licenseKeys := default dict $gateway.licenseKeys }}
         {{- $licenseDeliveryKeys := default dict $gateway.licenseDeliveryKeys }}
+        {{- $licenseRecoveryKeys := default dict $gateway.licenseRecoveryKeys }}
         - name: commercial-gateway
           image: {{ $gateway.image | quote }}
           imagePullPolicy: {{ $gatewayPullPolicy }}
@@ -185,6 +186,11 @@ spec:
                 configMapKeyRef:
                   name: {{ $bindingKeys.existingConfigMap | quote }}
                   key: {{ $licenseDeliveryKeys.key | default "GATEWAY_LICENSE_DELIVERY_KEYS" | quote }}
+            - name: GATEWAY_LICENSE_RECOVERY_KEYS
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ $bindingKeys.existingConfigMap | quote }}
+                  key: {{ $licenseRecoveryKeys.key | default "GATEWAY_LICENSE_RECOVERY_KEYS" | quote }}
           volumeMounts:
             - name: gateway-shared
               mountPath: {{ $gatewayMount | quote }}

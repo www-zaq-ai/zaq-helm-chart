@@ -97,8 +97,9 @@ Before installing or upgrading with the gateway enabled, populate the
 [gateway public keys ConfigMap](deployment.md#optional-commercial-gateway) in
 the release namespace. Enter its name in **Existing Gateway public keys
 ConfigMap**. Use the default names for the **Portal binding keys ConfigMap
-entry**, **License signing keys ConfigMap entry**, and **License delivery keys
-ConfigMap entry** unless your ConfigMap uses different entry names.
+entry**, **License signing keys ConfigMap entry**, **License delivery keys
+ConfigMap entry**, and **License recovery keys ConfigMap entry** unless your
+ConfigMap uses different entry names.
 
 The four CPU and memory resource fields in **Commercial Gateway** apply to
 both the sidecar and its setup container. Both default to requests of `100m`

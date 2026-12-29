@@ -29,7 +29,7 @@ questions:
     type: string
     required: true
     label: Existing Gateway public keys ConfigMap
-    description: Create this ConfigMap in the release namespace before installing. It contains the Portal binding, license signing, and license delivery public key maps.
+    description: Create this ConfigMap in the release namespace before installing. It contains the Portal binding, license signing, license delivery, and license recovery public key maps.
     if: "!!commercialGateway.image"
     group: Commercial Gateway
   - variable: commercialGateway.portalBindingKeys.key
@@ -51,6 +51,13 @@ questions:
     type: string
     label: License delivery keys ConfigMap entry
     description: Name of the ConfigMap data entry, not its contents.
+    if: "!!commercialGateway.image"
+    group: Commercial Gateway
+  - variable: commercialGateway.licenseRecoveryKeys.key
+    default: GATEWAY_LICENSE_RECOVERY_KEYS
+    type: string
+    label: License recovery keys ConfigMap entry
+    description: Name of the ConfigMap data entry for session recovery public keys, not its contents.
     if: "!!commercialGateway.image"
     group: Commercial Gateway
   - variable: commercialGateway.resources.requests.cpu

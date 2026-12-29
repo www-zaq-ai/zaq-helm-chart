@@ -91,18 +91,21 @@ license_keys=$(jq -c '{issuer: .public_keys.issuer}' \
   "$fixtures/license-v1.json")
 delivery_keys=$(jq -c '{delivery: .public_keys.delivery}' \
   "$fixtures/license-v1.json")
+recovery_keys=$(jq -c '{recovery: .public_keys.recovery}' \
+  "$fixtures/license-v1.json")
 python -u tests/integration_gateway.py \
   --zaq-image zaq-managed-tls:matched-build --zaq-version 0.19.2 \
   --gateway-image commercial-gateway:matched-build \
   --tools-image gateway-tools:matched-build \
   --portal-binding-keys "$binding_keys" \
   --license-keys "$license_keys" \
-  --license-delivery-keys "$delivery_keys"
+  --license-delivery-keys "$delivery_keys" \
+  --license-recovery-keys "$recovery_keys"
 ```
 
 Use the semantic version implemented by the test ZAQ build and build the gateway
 `production` and `tools` Docker targets from the same revision supporting all
-three public-key environment variables. Pass separate JSON objects of test
+four public-key environment variables. Pass separate JSON objects of test
 public keys, such as those from the gateway fixtures above. The test creates a
 ConfigMap in the disposable release namespace, loads the local images, and
 verifies `gateway-init` completion, volume permissions, and managed TLS health

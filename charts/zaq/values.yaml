@@ -20,7 +20,7 @@ commercialGateway:
   # Optional existing registry Secret name in the release namespace.
   imagePullSecret: ""
   portalBindingKeys:
-    # Existing ConfigMap in the release namespace for all three key maps.
+    # Existing ConfigMap in the release namespace for all Gateway public-key maps.
     # Required when image is set.
     existingConfigMap: ""
     # Entry containing the JSON object of Portal binding public keys.
@@ -31,6 +31,9 @@ commercialGateway:
   licenseDeliveryKeys:
     # Entry in the same ConfigMap containing the JSON object of Portal delivery public keys.
     key: GATEWAY_LICENSE_DELIVERY_KEYS
+  licenseRecoveryKeys:
+    # Entry in the same ConfigMap containing the JSON object of Portal recovery public keys.
+    key: GATEWAY_LICENSE_RECOVERY_KEYS
   pullPolicy: IfNotPresent
   # Shared by the gateway sidecar and gateway-init.
   resources:

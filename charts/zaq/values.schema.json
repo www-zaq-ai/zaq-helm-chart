@@ -78,6 +78,10 @@
           "type": "object", "additionalProperties": false,
           "properties": {"key": {"$ref": "#/definitions/configMapKey"}}
         },
+        "licenseRecoveryKeys": {
+          "type": "object", "additionalProperties": false,
+          "properties": {"key": {"$ref": "#/definitions/configMapKey"}}
+        },
         "pullPolicy": {"enum": ["Always", "IfNotPresent", "Never"]},
         "resources": {"$ref": "#/definitions/resources"}
       }

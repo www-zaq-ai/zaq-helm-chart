@@ -157,6 +157,7 @@ class PresentationTests(unittest.TestCase):
             "portalBindingKeys.key": "GATEWAY_PORTAL_BINDING_KEYS",
             "licenseKeys.key": "GATEWAY_LICENSE_KEYS",
             "licenseDeliveryKeys.key": "GATEWAY_LICENSE_DELIVERY_KEYS",
+            "licenseRecoveryKeys.key": "GATEWAY_LICENSE_RECOVERY_KEYS",
         }
         for field, default in gateway_fields.items():
             question = questions[f"commercialGateway.{field}"]

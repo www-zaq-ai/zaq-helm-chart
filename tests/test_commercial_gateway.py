@@ -11,6 +11,7 @@ KEYS_ENV = {
     "portalBindingKeys": "GATEWAY_PORTAL_BINDING_KEYS",
     "licenseKeys": "GATEWAY_LICENSE_KEYS",
     "licenseDeliveryKeys": "GATEWAY_LICENSE_DELIVERY_KEYS",
+    "licenseRecoveryKeys": "GATEWAY_LICENSE_RECOVERY_KEYS",
 }
 KEYS_CONFIGMAP = "portal-binding-keys"
 GATEWAY = {"image": IMAGE, "portalBindingKeys": {"existingConfigMap": KEYS_CONFIGMAP}}
@@ -27,6 +28,7 @@ class CommercialGatewayTests(unittest.TestCase):
                 "portalBindingKeys": GATEWAY["portalBindingKeys"],
                 "licenseKeys": {"key": "license-public.json"},
                 "licenseDeliveryKeys": {"key": "delivery-public.json"},
+                "licenseRecoveryKeys": {"key": "recovery-public.json"},
             },
         ):
             with self.subTest(gateway=gateway):
